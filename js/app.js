@@ -14,14 +14,20 @@ import {
 
 let alunos = [];
 let pagamentos = [];
+let frequencias = [];
 let filtroAtual = 'todos';
+
+// Estado do calendário de frequência (inicia no mês atual de Brasília)
+let freqAno = Number(getHojeBrasilia().slice(0, 4));
+let freqMes = Number(getHojeBrasilia().slice(5, 7)); // 1..12
 
 const viewMeta = {
   dashboard: { title: 'Dashboard', subtitle: 'Visão geral da academia em tempo real' },
   alunos: { title: 'Alunos & Pesquisa', subtitle: 'Consulte matrículas, status e históricos' },
   cadastro: { title: 'Cadastro de Aluno', subtitle: 'Adicione ou edite informações de matrícula' },
+  frequencia: { title: 'Frequência', subtitle: 'Lance presenças no calendário e consulte o histórico' },
   pagamentos: { title: 'Registrar Pagamento', subtitle: 'Baixa automática de mensalidade' },
-  perfil: { title: 'Perfil do Aluno', subtitle: 'Dados cadastrais e histórico financeiro' }
+  perfil: { title: 'Perfil do Aluno', subtitle: 'Dados cadastrais, histórico financeiro e frequência' }
 };
 
 // ===== TEMA CLARO / ESCURO =====
@@ -61,7 +67,6 @@ window.navigateTo = function (viewName) {
     document.getElementById('page-subtitle').textContent = viewMeta[viewName].subtitle;
   }
 
-  // Fecha menu mobile ao navegar
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebar-overlay').classList.remove('open');
 
@@ -71,28 +76,43 @@ window.navigateTo = function (viewName) {
   if (viewName === 'pagamentos') {
     popularSelectPagamentos();
   }
+  if (viewName === 'frequencia') {
+    popularSelectFrequencia();
+    renderCalendarioFrequencia();
+    renderConsultaFrequencia();
+  }
 };
 
 // ===== CARREGAR DADOS DO SUPABASE =====
 async function carregarDados() {
-  const [resAlunos, resPags] = await Promise.all([
+  const [resAlunos, resPags, resFreq] = await Promise.all([
     supabase.from('alunos').select('*').order('created_at', { ascending: false }),
-    supabase.from('pagamentos').select('*').order('data_pagamento', { ascending: false })
+    supabase.from('pagamentos').select('*').order('data_pagamento', { ascending: false }),
+    supabase.from('frequencias').select('*').order('data_presenca', { ascending: false })
   ]);
 
   if (resAlunos.error) return showToast('Erro ao carregar alunos: ' + resAlunos.error.message, 'error');
   if (resPags.error) return showToast('Erro ao carregar pagamentos: ' + resPags.error.message, 'error');
+  if (resFreq.error) return showToast('Erro ao carregar frequências: ' + resFreq.error.message, 'error');
 
   alunos = resAlunos.data || [];
   pagamentos = resPags.data || [];
+  frequencias = resFreq.data || [];
 
   renderDashboard();
   renderTabelaAlunos();
   popularSelectPagamentos();
+  popularSelectFrequencia();
+  renderCalendarioFrequencia();
+  renderConsultaFrequencia();
 }
 
 function getPagamentosPorAluno(alunoId) {
   return pagamentos.filter(p => p.aluno_id === alunoId);
+}
+
+function getFrequenciasPorAluno(alunoId) {
+  return frequencias.filter(f => f.aluno_id === alunoId);
 }
 
 // ===== DASHBOARD =====
@@ -129,7 +149,6 @@ function renderDashboard() {
   document.getElementById('finance-bar-late').style.width = `${pctLate}%`;
   document.getElementById('finance-ratio-text').textContent = `${pctOk}% das matrículas ativas em dia`;
 
-  // Lista próximos vencimentos
   document.getElementById('count-proximos').textContent = listaProximos.length;
   const elProximos = document.getElementById('list-proximos');
   elProximos.innerHTML = listaProximos.length
@@ -143,7 +162,6 @@ function renderDashboard() {
       </div>`).join('')
     : `<div class="empty-state"><p>Nenhum vencimento nos próximos 7 dias.</p></div>`;
 
-  // Lista inadimplentes
   document.getElementById('count-inadimplentes').textContent = listaInadimplentes.length;
   const elInad = document.getElementById('list-inadimplentes');
   elInad.innerHTML = listaInadimplentes.length
@@ -157,7 +175,6 @@ function renderDashboard() {
       </div>`).join('')
     : `<div class="empty-state"><p>Nenhum aluno inadimplente no momento!</p></div>`;
 
-  // Últimos cadastrados
   const ultimos = alunos.slice(0, 5);
   document.getElementById('list-ultimos').innerHTML = ultimos.length
     ? `<table class="data-table">
@@ -220,10 +237,195 @@ function renderTabelaAlunos() {
         <td><span class="badge ${finBadge}">${info.status}</span></td>
         <td class="text-right">
           <div class="action-btns">
+            <button class="btn btn-ghost btn-sm" title="Lançar Frequência" onclick="window.irParaFrequencia('${a.id}')"><i data-lucide="calendar-check"></i></button>
             <button class="btn btn-ghost btn-sm" title="Ver Perfil" onclick="window.abrirPerfil('${a.id}')"><i data-lucide="eye"></i></button>
             <button class="btn btn-ghost btn-sm" title="Editar" onclick="window.editarAluno('${a.id}')"><i data-lucide="pencil"></i></button>
             <button class="btn btn-ghost btn-sm" title="Excluir" onclick="window.excluirAluno('${a.id}', '${a.nome_completo.replace(/'/g, '')}')"><i data-lucide="trash-2"></i></button>
           </div>
+        </td>
+      </tr>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+// ===== MÓDULO DE FREQUÊNCIA =====
+function popularSelectFrequencia() {
+  const sel = document.getElementById('freq-aluno');
+  if (!sel) return;
+  const valorAnterior = sel.value;
+
+  sel.innerHTML = alunos.length
+    ? alunos.map(a => `<option value="${a.id}">${a.matricula} — ${a.nome_completo} (${a.status_matricula})</option>`).join('')
+    : '<option value="">Cadastre um aluno primeiro</option>';
+
+  if (valorAnterior && alunos.some(a => a.id === valorAnterior)) {
+    sel.value = valorAnterior;
+  }
+
+  const inputConsultaMes = document.getElementById('freq-consulta-mes');
+  if (inputConsultaMes && !inputConsultaMes.value) {
+    inputConsultaMes.value = getHojeBrasilia().slice(0, 7);
+  }
+}
+
+window.irParaFrequencia = function (alunoId) {
+  window.navigateTo('frequencia');
+  const sel = document.getElementById('freq-aluno');
+  if (sel) sel.value = alunoId;
+  const hoje = getHojeBrasilia();
+  freqAno = Number(hoje.slice(0, 4));
+  freqMes = Number(hoje.slice(5, 7));
+  renderCalendarioFrequencia();
+};
+
+function renderCalendarioFrequencia() {
+  const grid = document.getElementById('freq-calendar-grid');
+  const label = document.getElementById('freq-month-label');
+  const badgeTotal = document.getElementById('freq-mes-total');
+  const sel = document.getElementById('freq-aluno');
+  if (!grid || !label || !sel) return;
+
+  const hoje = getHojeBrasilia();
+  const mesAtualNum = Number(hoje.slice(5, 7));
+  const anoAtualNum = Number(hoje.slice(0, 4));
+
+  // Bloqueia avançar além do mês atual
+  const btnNext = document.getElementById('freq-next-month');
+  const estaNoMesAtual = (freqAno > anoAtualNum) || (freqAno === anoAtualNum && freqMes >= mesAtualNum);
+  btnNext.disabled = estaNoMesAtual;
+
+  const nomeMes = new Date(Date.UTC(freqAno, freqMes - 1, 15)).toLocaleDateString('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+  label.textContent = nomeMes;
+
+  const alunoId = sel.value;
+  const mesStr = `${freqAno}-${String(freqMes).padStart(2, '0')}`;
+  const presencasMes = new Set(
+    getFrequenciasPorAluno(alunoId)
+      .filter(f => f.data_presenca.startsWith(mesStr))
+      .map(f => f.data_presenca)
+  );
+
+  badgeTotal.textContent = `${presencasMes.size} ${presencasMes.size === 1 ? 'presença' : 'presenças'} no mês`;
+
+  const primeiroDiaSemana = new Date(Date.UTC(freqAno, freqMes - 1, 1)).getUTCDay(); // 0=dom
+  const diasNoMes = new Date(Date.UTC(freqAno, freqMes, 0)).getUTCDate();
+
+  let html = '';
+  for (let i = 0; i < primeiroDiaSemana; i++) {
+    html += `<div class="cal-day empty"></div>`;
+  }
+
+  for (let dia = 1; dia <= diasNoMes; dia++) {
+    const dataISO = `${mesStr}-${String(dia).padStart(2, '0')}`;
+    const isFuturo = dataISO > hoje;
+    const isHoje = dataISO === hoje;
+    const isPresente = presencasMes.has(dataISO);
+
+    const classes = ['cal-day'];
+    if (isHoje) classes.push('today');
+    if (isPresente) classes.push('present');
+    if (isFuturo) classes.push('future');
+
+    html += `
+      <button type="button"
+        class="${classes.join(' ')}"
+        ${isFuturo || !alunoId ? 'disabled' : ''}
+        onclick="window.clicarDiaFrequencia('${dataISO}', ${isPresente})">
+        <span>${dia}</span>
+        ${isPresente ? '<small>OK</small>' : ''}
+      </button>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+window.clicarDiaFrequencia = async function (dataISO, jaPresente) {
+  const hoje = getHojeBrasilia();
+  if (dataISO > hoje) {
+    return showToast('Não é permitido lançar frequência em datas futuras.', 'error');
+  }
+
+  const alunoId = document.getElementById('freq-aluno').value;
+  const aluno = alunos.find(a => a.id === alunoId);
+  if (!aluno) return showToast('Selecione um aluno válido.', 'error');
+
+  if (jaPresente) {
+    const remover = await showConfirm(
+      'Remover presença',
+      `Deseja remover a presença de "${aluno.nome_completo}" no dia ${formatDateBR(dataISO)}?`
+    );
+    if (!remover) return;
+
+    const { error } = await supabase
+      .from('frequencias')
+      .delete()
+      .eq('aluno_id', alunoId)
+      .eq('data_presenca', dataISO);
+
+    if (error) return showToast('Erro ao remover presença: ' + error.message, 'error');
+    showToast('Presença removida.', 'info');
+  } else {
+    const confirmar = await showConfirm(
+      'Confirmar presença',
+      `Confirmar presença de "${aluno.nome_completo}" no dia ${formatDateBR(dataISO)}?`
+    );
+    if (!confirmar) return;
+
+    const { error } = await supabase
+      .from('frequencias')
+      .insert([{
+        aluno_id: alunoId,
+        matricula: aluno.matricula,
+        data_presenca: dataISO
+      }]);
+
+    if (error) return showToast('Erro ao confirmar presença: ' + error.message, 'error');
+    showToast(`Presença confirmada em ${formatDateBR(dataISO)}!`, 'success');
+  }
+
+  await carregarDados();
+};
+
+function renderConsultaFrequencia() {
+  const tbody = document.getElementById('freq-consulta-body');
+  const empty = document.getElementById('freq-consulta-empty');
+  const mesFiltro = document.getElementById('freq-consulta-mes').value || getHojeBrasilia().slice(0, 7);
+  const termo = (document.getElementById('freq-search-input').value || '').trim().toLowerCase();
+  if (!tbody) return;
+
+  const filtrados = alunos.filter(a =>
+    !termo ||
+    a.nome_completo.toLowerCase().includes(termo) ||
+    a.matricula.toLowerCase().includes(termo)
+  );
+
+  if (!filtrados.length) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = filtrados.map(a => {
+    const freqs = getFrequenciasPorAluno(a.id);
+    const noMes = freqs.filter(f => f.data_presenca.startsWith(mesFiltro));
+    const ultima = freqs.length ? formatDateBR(freqs[0].data_presenca) : '—';
+
+    return `
+      <tr>
+        <td><strong>${a.matricula}</strong></td>
+        <td><span class="row-link" onclick="window.abrirPerfil('${a.id}')">${a.nome_completo}</span></td>
+        <td><span class="badge ${a.status_matricula === 'Ativa' ? 'success' : 'neutral'}">${a.status_matricula}</span></td>
+        <td><strong>${noMes.length}</strong> ${noMes.length === 1 ? 'dia' : 'dias'}</td>
+        <td>${ultima}</td>
+        <td class="text-right">
+          <button class="btn btn-ghost btn-sm" onclick="window.irParaFrequencia('${a.id}')">
+            <i data-lucide="calendar"></i> Abrir Calendário
+          </button>
         </td>
       </tr>`;
   }).join('');
@@ -256,7 +458,7 @@ window.editarAluno = function (id) {
 };
 
 window.excluirAluno = async function (id, nome) {
-  const ok = await showConfirm('Excluir aluno', `Deseja realmente excluir "${nome}" e todo o seu histórico de pagamentos?`);
+  const ok = await showConfirm('Excluir aluno', `Deseja realmente excluir "${nome}", seu histórico de pagamentos e frequências?`);
   if (!ok) return;
   const { error } = await supabase.from('alunos').delete().eq('id', id);
   if (error) return showToast('Erro ao excluir: ' + error.message, 'error');
@@ -269,6 +471,10 @@ window.abrirPerfil = function (id) {
   const a = alunos.find(x => x.id === id);
   if (!a) return;
   const pags = getPagamentosPorAluno(id);
+  const freqs = getFrequenciasPorAluno(id);
+  const mesAtual = getHojeBrasilia().slice(0, 7);
+  const freqsMesAtual = freqs.filter(f => f.data_presenca.startsWith(mesAtual)).length;
+
   const info = calcularStatusFinanceiro(a, pags);
   const finBadge = info.status === 'ADIMPLENTE' ? 'success'
     : info.status === 'INADIMPLENTE' ? 'danger' : 'neutral';
@@ -282,6 +488,7 @@ window.abrirPerfil = function (id) {
         </div>
         <div class="action-btns">
           <span class="badge ${finBadge}">${info.status}</span>
+          <button class="btn btn-ghost btn-sm" onclick="window.irParaFrequencia('${a.id}')">Lançar Frequência</button>
           <button class="btn btn-primary btn-sm" onclick="window.irParaPagamento('${a.id}')">Registrar Pagamento</button>
           <button class="btn btn-ghost btn-sm" onclick="window.editarAluno('${a.id}')">Editar</button>
         </div>
@@ -293,8 +500,26 @@ window.abrirPerfil = function (id) {
         <div class="info-box"><span>Data de Início</span><strong>${formatDateBR(a.data_inicio)}</strong></div>
         <div class="info-box"><span>Dia de Pagamento</span><strong>Dia ${a.dia_pagamento}</strong></div>
         <div class="info-box"><span>Vencimento do Mês</span><strong>${info.vencimentoMes ? formatDateBR(info.vencimentoMes) : '—'}</strong></div>
-        <div class="info-box"><span>Limite (Próximo dia útil)</span><strong>${info.limitePagamento ? formatDateBR(info.limitePagamento) : '—'}</strong></div>
+        <div class="info-box"><span>Presenças no Mês Atual</span><strong>${freqsMesAtual} ${freqsMesAtual === 1 ? 'dia' : 'dias'}</strong></div>
       </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h3>Histórico de Frequência (Últimas Presenças)</h3></div>
+      ${freqs.length ? `
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Data da Presença</th><th>Status</th></tr></thead>
+            <tbody>
+              ${freqs.slice(0, 15).map(f => `
+                <tr>
+                  <td><strong>${formatDateBR(f.data_presenca)}</strong></td>
+                  <td><span class="badge success">PRESENTE</span></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`
+      : `<div class="empty-state"><p>Nenhuma presença registrada para este aluno ainda.</p></div>`}
     </div>
 
     <div class="panel">
@@ -399,6 +624,31 @@ function bindEvents() {
       renderTabelaAlunos();
     });
   });
+
+  // Eventos de Frequência
+  document.getElementById('freq-aluno').addEventListener('change', renderCalendarioFrequencia);
+  document.getElementById('freq-prev-month').addEventListener('click', () => {
+    freqMes--;
+    if (freqMes < 1) {
+      freqMes = 12;
+      freqAno--;
+    }
+    renderCalendarioFrequencia();
+  });
+  document.getElementById('freq-next-month').addEventListener('click', () => {
+    const hoje = getHojeBrasilia();
+    const anoAtual = Number(hoje.slice(0, 4));
+    const mesAtual = Number(hoje.slice(5, 7));
+    if (freqAno === anoAtual && freqMes >= mesAtual) return;
+    freqMes++;
+    if (freqMes > 12) {
+      freqMes = 1;
+      freqAno++;
+    }
+    renderCalendarioFrequencia();
+  });
+  document.getElementById('freq-consulta-mes').addEventListener('change', renderConsultaFrequencia);
+  document.getElementById('freq-search-input').addEventListener('input', renderConsultaFrequencia);
 
   document.getElementById('btn-cancel-edit').addEventListener('click', prepararNovoCadastro);
 

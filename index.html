@@ -17,13 +17,13 @@
   <div id="login-screen" class="login-wrapper">
     <div class="login-card">
       <div class="login-brand">
-        <img src="./assets/logo.jpeg" alt="Ginasticlube Academia" class="login-logo" onerror="this.style.display='none'; document.getElementById('login-logo-fallback').style.display='flex';" />
+        <img src="assets/logo.jpg" alt="Ginasticlube Academia" class="login-logo" onerror="this.style.display='none'; document.getElementById('login-logo-fallback').style.display='flex';" />
         <div id="login-logo-fallback" class="logo-fallback" style="display:none;">
           <span>GINASTICLUBE</span>
           <small>ACADEMIA</small>
         </div>
         <h1>Acesso Administrativo</h1>
-        <p>Gerencie alunos, matrículas e mensalidades em tempo real.</p>
+        <p>Gerencie alunos, matrículas, mensalidades e frequência.</p>
       </div>
 
       <form id="login-form" class="form-stack">
@@ -78,6 +78,10 @@
         <button class="nav-item" data-view="cadastro">
           <i data-lucide="user-plus"></i>
           <span>Cadastrar Aluno</span>
+        </button>
+        <button class="nav-item" data-view="frequencia">
+          <i data-lucide="calendar-check"></i>
+          <span>Frequência</span>
         </button>
         <button class="nav-item" data-view="pagamentos">
           <i data-lucide="wallet"></i>
@@ -303,7 +307,85 @@
           </div>
         </section>
 
-        <!-- VIEW 4: REGISTRAR PAGAMENTO -->
+        <!-- VIEW 4: FREQUÊNCIA (LANÇAMENTO EM CALENDÁRIO + CONSULTA) -->
+        <section id="view-frequencia" class="view">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Lançar Frequência no Calendário</h3>
+                <span class="muted">Selecione o aluno, clique no dia e confirme. Datas futuras ficam bloqueadas.</span>
+              </div>
+              <span class="badge brand-badge" id="freq-mes-total">0 presenças no mês</span>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 18px;">
+              <div class="input-group">
+                <label for="freq-aluno">Aluno *</label>
+                <select id="freq-aluno"></select>
+              </div>
+              <div class="input-group">
+                <label>Mês do Calendário</label>
+                <div class="calendar-nav">
+                  <button type="button" class="btn btn-ghost btn-sm" id="freq-prev-month" title="Mês anterior">
+                    <i data-lucide="chevron-left"></i>
+                  </button>
+                  <strong id="freq-month-label" class="calendar-month-title"></strong>
+                  <button type="button" class="btn btn-ghost btn-sm" id="freq-next-month" title="Próximo mês">
+                    <i data-lucide="chevron-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="calendar-legend">
+              <span><i class="cal-dot present"></i> Presente</span>
+              <span><i class="cal-dot today"></i> Hoje</span>
+              <span><i class="cal-dot future"></i> Futuro (bloqueado)</span>
+            </div>
+
+            <div class="calendar-grid-header">
+              <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+            </div>
+            <div id="freq-calendar-grid" class="calendar-grid"></div>
+          </div>
+
+          <!-- CONSULTA DE FREQUÊNCIA -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Consultar Frequência</h3>
+              <input type="month" id="freq-consulta-mes" class="month-filter-input" />
+            </div>
+
+            <div class="toolbar">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="freq-search-input" placeholder="Filtrar por nome ou matrícula..." />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Matrícula</th>
+                    <th>Aluno</th>
+                    <th>Status</th>
+                    <th>Presenças no Mês</th>
+                    <th>Última Presença</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="freq-consulta-body"></tbody>
+              </table>
+            </div>
+            <div id="freq-consulta-empty" class="empty-state hidden">
+              <i data-lucide="calendar-x"></i>
+              <p>Nenhum aluno encontrado para a consulta de frequência.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: REGISTRAR PAGAMENTO -->
         <section id="view-pagamentos" class="view">
           <div class="panel form-panel">
             <div class="panel-header">
@@ -362,7 +444,7 @@
           </div>
         </section>
 
-        <!-- VIEW 5: PERFIL COMPLETO DO ALUNO -->
+        <!-- VIEW 6: PERFIL COMPLETO DO ALUNO -->
         <section id="view-perfil" class="view">
           <div class="profile-header">
             <button class="btn btn-ghost btn-sm" onclick="window.navigateTo('alunos')">
@@ -383,7 +465,7 @@
       <p id="modal-message" class="muted">Tem certeza?</p>
       <div class="modal-actions">
         <button class="btn btn-ghost" id="modal-cancel">Cancelar</button>
-        <button class="btn btn-danger" id="modal-confirm">Confirmar</button>
+        <button class="btn btn-primary" id="modal-confirm">Confirmar</button>
       </div>
     </div>
   </div>
