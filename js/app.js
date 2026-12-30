@@ -9,8 +9,7 @@ import {
   formatDateBR,
   formatMoney,
   showToast,
-  showConfirm,
-  gerarMatriculaUnica
+  showConfirm
 } from './utils.js';
 
 let alunos = [];
@@ -237,7 +236,7 @@ function prepararNovoCadastro() {
   document.getElementById('aluno-id').value = '';
   document.getElementById('cadastro-title').textContent = 'Novo Aluno';
   document.getElementById('btn-cancel-edit').classList.add('hidden');
-  document.getElementById('aluno-matricula').value = gerarMatriculaUnica(alunos);
+  document.getElementById('aluno-matricula').value = '';
   document.getElementById('aluno-inicio').value = getHojeBrasilia();
 }
 
@@ -406,8 +405,15 @@ function bindEvents() {
   document.getElementById('aluno-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('aluno-id').value;
+    const matricula = document.getElementById('aluno-matricula').value.trim();
+
+    if (!matricula) return showToast('Informe o número da matrícula.', 'error');
+
+    const duplicada = alunos.some(a => a.matricula.toLowerCase() === matricula.toLowerCase() && a.id !== id);
+    if (duplicada) return showToast(`A matrícula "${matricula}" já está em uso.`, 'error');
+
     const payload = {
-      matricula: document.getElementById('aluno-matricula').value.trim(),
+      matricula,
       nome_completo: document.getElementById('aluno-nome').value.trim(),
       data_nascimento: document.getElementById('aluno-nascimento').value,
       data_inicio: document.getElementById('aluno-inicio').value,
@@ -474,5 +480,5 @@ async function iniciarApp() {
 
 initTheme();
 bindEvents();
-iniciarApp();
 lucide.createIcons();
+iniciarApp();
