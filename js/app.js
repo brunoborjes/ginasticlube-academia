@@ -7,6 +7,12 @@ import {
 } from "./financeiro.js";
 import { formatDateBR, formatMoney, showToast, showConfirm } from "./utils.js";
 
+// E-mails com acesso total (Administrador) garantido
+const ADMIN_EMAILS = [
+  'borjesbruno96@icloud.com',
+  'ginasticlubenoturno@gmail.com'
+];
+
 let alunos = [];
 let pagamentos = [];
 let frequencias = [];
