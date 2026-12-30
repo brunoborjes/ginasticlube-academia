@@ -286,3 +286,46 @@ html, body {
     flex-wrap: wrap;
   }
 }
+/* ===== CORREÇÃO DE OVERFLOW NOS CARDS DO DASHBOARD (MOBILE) ===== */
+.dashboard-grid > *,
+.panel,
+.main-area,
+.content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.empty-state p {
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+  /* Garante que o scroll fique APENAS dentro da tabela, sem esticar o card */
+  .table-responsive {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Evita que o texto "Nenhum vencimento..." ou nomes quebrem a largura */
+  .mini-item,
+  .mini-item > div {
+    min-width: 0;
+    max-width: 100%;
+    word-break: break-word;
+  }
+
+  .panel-header {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .panel-header h3 {
+    min-width: 0;
+    word-break: break-word;
+  }
+}
