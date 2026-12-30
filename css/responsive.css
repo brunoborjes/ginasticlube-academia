@@ -148,3 +148,45 @@ html, body {
     -webkit-overflow-scrolling: touch;
   }
 }
+/* =====================================================================
+   CORREÇÃO DOS CARDS DE KPI (MONITOR VERTICAL / TELAS INTERMEDIÁRIAS)
+   ===================================================================== */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+  gap: 16px;
+  width: 100%;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stat-icon {
+  flex-shrink: 0;
+}
+
+.stat-data {
+  min-width: 0;
+  flex: 1;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Ajuste extra para telas de celular */
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
