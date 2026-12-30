@@ -1,761 +1,569 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ginasticlube Academia — Sistema de Gestão</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/responsive.css" />
-  </head>
-  <body>
-    <!-- TELA DE LOGIN -->
-    <div id="login-screen" class="login-wrapper">
-      <div class="login-card">
-        <div class="login-brand">
-          <img
-            src="./assets/logo.jpeg"
-            alt="Ginasticlube Academia"
-            class="login-logo"
-            onerror="
-              this.style.display = 'none';
-              document.getElementById('login-logo-fallback').style.display =
-                'flex';
-            "
-          />
-          <div
-            id="login-logo-fallback"
-            class="logo-fallback"
-            style="display: none"
-          >
-            <span>GINASTICLUBE</span>
-            <small>ACADEMIA</small>
-          </div>
-          <h1>Acesso Administrativo</h1>
-          <p>Gerencie alunos, matrículas, mensalidades e frequência.</p>
-        </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ginasticlube Academia — Sistema de Gestão</title>
 
-        <form id="login-form" class="form-stack">
-          <div class="input-group">
-            <label for="login-email">E-mail</label>
-            <input
-              type="email"
-              id="login-email"
-              placeholder="admin@ginasticlube.com"
-              required
-            />
-          </div>
-          <div class="input-group">
-            <label for="login-password">Senha</label>
-            <input
-              type="password"
-              id="login-password"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-          <button
-            type="submit"
-            class="btn btn-primary btn-block"
-            id="btn-login"
-          >
-            <span>Entrar no Sistema</span>
-            <i data-lucide="arrow-right"></i>
-          </button>
-        </form>
-        <div class="login-footer">
-          <button
-            type="button"
-            class="btn-icon-text"
-            id="theme-toggle-login"
-            title="Alternar tema"
-          >
-            <i data-lucide="sun"></i>
-            <span>Alternar tema claro/escuro</span>
-          </button>
+  <!-- PWA: Manifesto e cores -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ginasticlube" />
+  <link rel="apple-touch-icon" href="assets/logo.jpg" />
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="assets/logo.jpg" alt="Ginasticlube Academia" class="login-logo" onerror="this.style.display='none'; document.getElementById('login-logo-fallback').style.display='flex';" />
+        <div id="login-logo-fallback" class="logo-fallback" style="display:none;">
+          <span>GINASTICLUBE</span>
+          <small>ACADEMIA</small>
         </div>
+        <h1>Acesso Administrativo</h1>
+        <p>Gerencie alunos, matrículas, mensalidades e frequência.</p>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <div class="input-group">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" placeholder="admin@ginasticlube.com" required />
+        </div>
+        <div class="input-group">
+          <label for="login-password">Senha</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-login">
+          <span>Entrar no Sistema</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </form>
+      <div class="login-footer">
+        <button type="button" class="btn-icon-text" id="theme-toggle-login" title="Alternar tema">
+          <i data-lucide="sun"></i>
+          <span>Alternar tema claro/escuro</span>
+        </button>
       </div>
     </div>
+  </div>
 
-    <!-- SISTEMA PRINCIPAL -->
-    <div id="app-shell" class="app-shell hidden">
-      <!-- Overlay Mobile -->
-      <div id="sidebar-overlay" class="sidebar-overlay"></div>
+  <!-- SISTEMA PRINCIPAL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Overlay Mobile -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
-      <!-- SIDEBAR -->
-      <aside id="sidebar" class="sidebar">
-        <div class="sidebar-header">
-          <div class="brand-compact">
-            <img
-              src="assets/logo.jpg"
-              alt="Ginasticlube"
-              class="sidebar-logo"
-              onerror="
-                this.style.display = 'none';
-                this.nextElementSibling.style.display = 'block';
-              "
-            />
-            <span class="brand-text" style="display: none">GINASTICLUBE</span>
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-compact">
+          <img src="assets/logo.jpg" alt="Ginasticlube" class="sidebar-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <span class="brand-text" style="display:none;">GINASTICLUBE</span>
+        </div>
+        <button class="btn-icon mobile-only" id="close-sidebar" aria-label="Fechar menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="alunos">
+          <i data-lucide="users"></i>
+          <span>Alunos & Pesquisa</span>
+        </button>
+        <button class="nav-item" data-view="cadastro">
+          <i data-lucide="user-plus"></i>
+          <span>Cadastrar Aluno</span>
+        </button>
+        <button class="nav-item" data-view="frequencia">
+          <i data-lucide="calendar-check"></i>
+          <span>Frequência</span>
+        </button>
+        <button class="nav-item" data-view="pagamentos">
+          <i data-lucide="wallet"></i>
+          <span>Registrar Pagamento</span>
+        </button>
+        <button class="nav-item admin-only hidden" data-view="funcionarios">
+          <i data-lucide="shield"></i>
+          <span>Funcionários</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar"><i data-lucide="shield-check"></i></div>
+          <div class="user-meta">
+            <span id="logged-user-email">Admin</span>
+            <small id="logged-user-role">Sessão segura</small>
           </div>
-          <button
-            class="btn-icon mobile-only"
-            id="close-sidebar"
-            aria-label="Fechar menu"
-          >
-            <i data-lucide="x"></i>
+        </div>
+        <button class="nav-item logout-btn" id="btn-logout">
+          <i data-lucide="log-out"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon mobile-only" id="open-sidebar" aria-label="Abrir menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h2 id="page-title">Dashboard</h2>
+            <p id="page-subtitle" class="muted">Visão geral da academia em tempo real</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="date-badge" id="today-badge"></span>
+          <button class="btn-icon" id="theme-toggle" title="Alternar tema claro/escuro">
+            <i data-lucide="sun" id="theme-icon"></i>
           </button>
         </div>
+      </header>
 
-        <nav class="sidebar-nav">
-          <button class="nav-item active" data-view="dashboard">
-            <i data-lucide="layout-dashboard"></i>
-            <span>Dashboard</span>
-          </button>
-          <button class="nav-item" data-view="alunos">
-            <i data-lucide="users"></i>
-            <span>Alunos & Pesquisa</span>
-          </button>
-          <button class="nav-item" data-view="cadastro">
-            <i data-lucide="user-plus"></i>
-            <span>Cadastrar Aluno</span>
-          </button>
-          <button class="nav-item" data-view="frequencia">
-            <i data-lucide="calendar-check"></i>
-            <span>Frequência</span>
-          </button>
-          <button class="nav-item" data-view="pagamentos">
-            <i data-lucide="wallet"></i>
-            <span>Registrar Pagamento</span>
-          </button>
-          <button class="nav-item admin-only hidden" data-view="funcionarios">
-            <i data-lucide="shield"></i>
-            <span>Funcionários</span>
-          </button>
-        </nav>
+      <main class="content">
 
-        <div class="sidebar-footer">
-          <div class="user-info">
-            <div class="user-avatar"><i data-lucide="shield-check"></i></div>
-            <div class="user-meta">
-              <span id="logged-user-email">Admin</span>
-              <small id="logged-user-role">Sessão segura</small>
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon neutral"><i data-lucide="users"></i></div>
+              <div class="stat-data">
+                <span class="stat-label">Total de Alunos</span>
+                <strong id="kpi-total">0</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon success"><i data-lucide="check-circle-2"></i></div>
+              <div class="stat-data">
+                <span class="stat-label">Adimplentes</span>
+                <strong id="kpi-adimplentes">0</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon danger"><i data-lucide="alert-circle"></i></div>
+              <div class="stat-data">
+                <span class="stat-label">Inadimplentes</span>
+                <strong id="kpi-inadimplentes">0</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon brand"><i data-lucide="activity"></i></div>
+              <div class="stat-data">
+                <span class="stat-label">Matrículas Ativas</span>
+                <strong id="kpi-ativas">0</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon muted-icon"><i data-lucide="user-x"></i></div>
+              <div class="stat-data">
+                <span class="stat-label">Matrículas Inativas</span>
+                <strong id="kpi-inativas">0</strong>
+              </div>
             </div>
           </div>
-          <button class="nav-item logout-btn" id="btn-logout">
-            <i data-lucide="log-out"></i>
-            <span>Sair</span>
-          </button>
-        </div>
-      </aside>
 
-      <!-- CONTEÚDO PRINCIPAL -->
-      <div class="main-area">
-        <header class="topbar">
-          <div class="topbar-left">
-            <button
-              class="btn-icon mobile-only"
-              id="open-sidebar"
-              aria-label="Abrir menu"
-            >
-              <i data-lucide="menu"></i>
-            </button>
-            <div>
-              <h2 id="page-title">Dashboard</h2>
-              <p id="page-subtitle" class="muted">
-                Visão geral da academia em tempo real
-              </p>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Situação Financeira das Matrículas Ativas</h3>
+              <span id="finance-ratio-text" class="muted">0% adimplentes</span>
+            </div>
+            <div class="progress-bar-container">
+              <div id="finance-bar-ok" class="progress-bar-fill success" style="width: 0%;"></div>
+              <div id="finance-bar-late" class="progress-bar-fill danger" style="width: 0%;"></div>
+            </div>
+            <div class="progress-legend">
+              <span><i class="dot success"></i> Adimplentes</span>
+              <span><i class="dot danger"></i> Inadimplentes</span>
             </div>
           </div>
-          <div class="topbar-right">
-            <span class="date-badge" id="today-badge"></span>
-            <button
-              class="btn-icon"
-              id="theme-toggle"
-              title="Alternar tema claro/escuro"
-            >
-              <i data-lucide="sun" id="theme-icon"></i>
-            </button>
-          </div>
-        </header>
 
-        <main class="content">
-          <!-- VIEW 1: DASHBOARD -->
-          <section id="view-dashboard" class="view active">
-            <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-icon neutral"><i data-lucide="users"></i></div>
-                <div class="stat-data">
-                  <span class="stat-label">Total de Alunos</span>
-                  <strong id="kpi-total">0</strong>
-                </div>
+          <div class="dashboard-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Próximos do Vencimento (7 dias)</h3>
+                <span class="badge warning" id="count-proximos">0</span>
               </div>
-              <div class="stat-card">
-                <div class="stat-icon success">
-                  <i data-lucide="check-circle-2"></i>
-                </div>
-                <div class="stat-data">
-                  <span class="stat-label">Adimplentes</span>
-                  <strong id="kpi-adimplentes">0</strong>
-                </div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-icon danger">
-                  <i data-lucide="alert-circle"></i>
-                </div>
-                <div class="stat-data">
-                  <span class="stat-label">Inadimplentes</span>
-                  <strong id="kpi-inadimplentes">0</strong>
-                </div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-icon brand">
-                  <i data-lucide="activity"></i>
-                </div>
-                <div class="stat-data">
-                  <span class="stat-label">Matrículas Ativas</span>
-                  <strong id="kpi-ativas">0</strong>
-                </div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-icon muted-icon">
-                  <i data-lucide="user-x"></i>
-                </div>
-                <div class="stat-data">
-                  <span class="stat-label">Matrículas Inativas</span>
-                  <strong id="kpi-inativas">0</strong>
-                </div>
-              </div>
+              <div id="list-proximos" class="mini-list"></div>
             </div>
 
             <div class="panel">
               <div class="panel-header">
-                <h3>Situação Financeira das Matrículas Ativas</h3>
-                <span id="finance-ratio-text" class="muted"
-                  >0% adimplentes</span
-                >
+                <h3>Alunos Inadimplentes</h3>
+                <span class="badge danger" id="count-inadimplentes">0</span>
               </div>
-              <div class="progress-bar-container">
-                <div
-                  id="finance-bar-ok"
-                  class="progress-bar-fill success"
-                  style="width: 0%"
-                ></div>
-                <div
-                  id="finance-bar-late"
-                  class="progress-bar-fill danger"
-                  style="width: 0%"
-                ></div>
-              </div>
-              <div class="progress-legend">
-                <span><i class="dot success"></i> Adimplentes</span>
-                <span><i class="dot danger"></i> Inadimplentes</span>
-              </div>
+              <div id="list-inadimplentes" class="mini-list"></div>
             </div>
 
-            <div class="dashboard-grid">
-              <div class="panel">
-                <div class="panel-header">
-                  <h3>Próximos do Vencimento (7 dias)</h3>
-                  <span class="badge warning" id="count-proximos">0</span>
-                </div>
-                <div id="list-proximos" class="mini-list"></div>
-              </div>
-
-              <div class="panel">
-                <div class="panel-header">
-                  <h3>Alunos Inadimplentes</h3>
-                  <span class="badge danger" id="count-inadimplentes">0</span>
-                </div>
-                <div id="list-inadimplentes" class="mini-list"></div>
-              </div>
-
-              <div class="panel full-span">
-                <div class="panel-header">
-                  <h3>Últimos Alunos Cadastrados</h3>
-                  <button
-                    class="btn btn-ghost btn-sm"
-                    onclick="window.navigateTo('alunos')"
-                  >
-                    Ver todos
-                  </button>
-                </div>
-                <div id="list-ultimos" class="table-responsive"></div>
-              </div>
-            </div>
-          </section>
-
-          <!-- VIEW 2: PESQUISA E CONSULTA DE ALUNOS -->
-          <section id="view-alunos" class="view">
-            <div class="panel">
-              <div class="toolbar">
-                <div class="search-box">
-                  <i data-lucide="search"></i>
-                  <input
-                    type="text"
-                    id="search-input"
-                    placeholder="Buscar por nome ou matrícula..."
-                  />
-                </div>
-                <div class="filter-pills" id="quick-filters">
-                  <button class="pill active" data-filter="todos">Todos</button>
-                  <button class="pill" data-filter="adimplente">
-                    Adimplentes
-                  </button>
-                  <button class="pill" data-filter="inadimplente">
-                    Inadimplentes
-                  </button>
-                  <button class="pill" data-filter="ativa">Ativos</button>
-                  <button class="pill" data-filter="inativa">Inativos</button>
-                </div>
-              </div>
-
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Matrícula</th>
-                      <th>Nome</th>
-                      <th>Nascimento</th>
-                      <th>Início</th>
-                      <th>Dia Pagto.</th>
-                      <th>Matrícula</th>
-                      <th>Financeiro</th>
-                      <th class="text-right">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody id="alunos-table-body"></tbody>
-                </table>
-              </div>
-              <div id="alunos-empty" class="empty-state hidden">
-                <i data-lucide="search-x"></i>
-                <p>Nenhum aluno encontrado com os filtros atuais.</p>
-              </div>
-            </div>
-          </section>
-
-          <!-- VIEW 3: CADASTRO / EDIÇÃO DE ALUNO -->
-          <section id="view-cadastro" class="view">
-            <div class="panel form-panel">
+            <div class="panel full-span">
               <div class="panel-header">
-                <h3 id="cadastro-title">Novo Aluno</h3>
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-sm hidden"
-                  id="btn-cancel-edit"
-                >
-                  Cancelar Edição
+                <h3>Últimos Alunos Cadastrados</h3>
+                <button class="btn btn-ghost btn-sm" onclick="window.navigateTo('alunos')">Ver todos</button>
+              </div>
+              <div id="list-ultimos" class="table-responsive"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PESQUISA E CONSULTA DE ALUNOS -->
+        <section id="view-alunos" class="view">
+          <div class="panel">
+            <div class="toolbar">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="search-input" placeholder="Buscar por nome ou matrícula..." />
+              </div>
+              <div class="filter-pills" id="quick-filters">
+                <button class="pill active" data-filter="todos">Todos</button>
+                <button class="pill" data-filter="adimplente">Adimplentes</button>
+                <button class="pill" data-filter="inadimplente">Inadimplentes</button>
+                <button class="pill" data-filter="ativa">Ativos</button>
+                <button class="pill" data-filter="inativa">Inativos</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Matrícula</th>
+                    <th>Nome</th>
+                    <th>Nascimento</th>
+                    <th>Início</th>
+                    <th>Dia Pagto.</th>
+                    <th>Matrícula</th>
+                    <th>Financeiro</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="alunos-table-body"></tbody>
+              </table>
+            </div>
+            <div id="alunos-empty" class="empty-state hidden">
+              <i data-lucide="search-x"></i>
+              <p>Nenhum aluno encontrado com os filtros atuais.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CADASTRO / EDIÇÃO DE ALUNO -->
+        <section id="view-cadastro" class="view">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h3 id="cadastro-title">Novo Aluno</h3>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-cancel-edit">Cancelar Edição</button>
+            </div>
+
+            <form id="aluno-form" class="form-grid">
+              <input type="hidden" id="aluno-id" />
+
+              <div class="input-group">
+                <label for="aluno-matricula">Matrícula *</label>
+                <input type="text" id="aluno-matricula" placeholder="Ex: 1001" required />
+              </div>
+
+              <div class="input-group">
+                <label for="aluno-nome">Nome Completo *</label>
+                <input type="text" id="aluno-nome" placeholder="Ex: João da Silva" required />
+              </div>
+
+              <div class="input-group">
+                <label for="aluno-nascimento">Data de Nascimento *</label>
+                <input type="date" id="aluno-nascimento" required />
+              </div>
+
+              <div class="input-group">
+                <label for="aluno-inicio">Data de Início *</label>
+                <input type="date" id="aluno-inicio" required />
+              </div>
+
+              <div class="input-group">
+                <label for="aluno-status">Status da Matrícula *</label>
+                <select id="aluno-status" required>
+                  <option value="Ativa">Ativa</option>
+                  <option value="Inativa">Inativa</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="aluno-dia">Dia de Pagamento (1 a 31) *</label>
+                <input type="number" id="aluno-dia" min="1" max="31" placeholder="Ex: 10" required />
+              </div>
+
+              <div class="form-actions full-span">
+                <button type="submit" class="btn btn-primary" id="btn-save-aluno">
+                  <i data-lucide="save"></i>
+                  <span>Salvar Aluno</span>
                 </button>
               </div>
+            </form>
+          </div>
+        </section>
 
-              <form id="aluno-form" class="form-grid">
-                <input type="hidden" id="aluno-id" />
+        <!-- VIEW 4: FREQUÊNCIA -->
+        <section id="view-frequencia" class="view">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Lançar Frequência no Calendário</h3>
+                <span class="muted">Selecione o aluno, clique no dia e confirme. Datas futuras ficam bloqueadas.</span>
+              </div>
+              <span class="badge brand-badge" id="freq-mes-total">0 presenças no mês</span>
+            </div>
 
-                <div class="input-group">
-                  <label for="aluno-matricula">Matrícula *</label>
-                  <input
-                    type="text"
-                    id="aluno-matricula"
-                    placeholder="Ex: 1001"
-                    required
-                  />
-                </div>
-
-                <div class="input-group">
-                  <label for="aluno-nome">Nome Completo *</label>
-                  <input
-                    type="text"
-                    id="aluno-nome"
-                    placeholder="Ex: João da Silva"
-                    required
-                  />
-                </div>
-
-                <div class="input-group">
-                  <label for="aluno-nascimento">Data de Nascimento *</label>
-                  <input type="date" id="aluno-nascimento" required />
-                </div>
-
-                <div class="input-group">
-                  <label for="aluno-inicio">Data de Início *</label>
-                  <input type="date" id="aluno-inicio" required />
-                </div>
-
-                <div class="input-group">
-                  <label for="aluno-status">Status da Matrícula *</label>
-                  <select id="aluno-status" required>
-                    <option value="Ativa">Ativa</option>
-                    <option value="Inativa">Inativa</option>
-                  </select>
-                </div>
-
-                <div class="input-group">
-                  <label for="aluno-dia">Dia de Pagamento (1 a 31) *</label>
-                  <input
-                    type="number"
-                    id="aluno-dia"
-                    min="1"
-                    max="31"
-                    placeholder="Ex: 10"
-                    required
-                  />
-                </div>
-
-                <div class="form-actions full-span">
-                  <button
-                    type="submit"
-                    class="btn btn-primary"
-                    id="btn-save-aluno"
-                  >
-                    <i data-lucide="save"></i>
-                    <span>Salvar Aluno</span>
+            <div class="form-grid" style="margin-bottom: 18px;">
+              <div class="input-group">
+                <label for="freq-aluno">Aluno *</label>
+                <select id="freq-aluno"></select>
+              </div>
+              <div class="input-group">
+                <label>Mês do Calendário</label>
+                <div class="calendar-nav">
+                  <button type="button" class="btn btn-ghost btn-sm" id="freq-prev-month" title="Mês anterior">
+                    <i data-lucide="chevron-left"></i>
+                  </button>
+                  <strong id="freq-month-label" class="calendar-month-title"></strong>
+                  <button type="button" class="btn btn-ghost btn-sm" id="freq-next-month" title="Próximo mês">
+                    <i data-lucide="chevron-right"></i>
                   </button>
                 </div>
-              </form>
-            </div>
-          </section>
-
-          <!-- VIEW 4: FREQUÊNCIA -->
-          <section id="view-frequencia" class="view">
-            <div class="panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Lançar Frequência no Calendário</h3>
-                  <span class="muted"
-                    >Selecione o aluno, clique no dia e confirme. Datas futuras
-                    ficam bloqueadas.</span
-                  >
-                </div>
-                <span class="badge brand-badge" id="freq-mes-total"
-                  >0 presenças no mês</span
-                >
-              </div>
-
-              <div class="form-grid" style="margin-bottom: 18px">
-                <div class="input-group">
-                  <label for="freq-aluno">Aluno *</label>
-                  <select id="freq-aluno"></select>
-                </div>
-                <div class="input-group">
-                  <label>Mês do Calendário</label>
-                  <div class="calendar-nav">
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-sm"
-                      id="freq-prev-month"
-                      title="Mês anterior"
-                    >
-                      <i data-lucide="chevron-left"></i>
-                    </button>
-                    <strong
-                      id="freq-month-label"
-                      class="calendar-month-title"
-                    ></strong>
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-sm"
-                      id="freq-next-month"
-                      title="Próximo mês"
-                    >
-                      <i data-lucide="chevron-right"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="calendar-legend">
-                <span><i class="cal-dot present"></i> Presente</span>
-                <span><i class="cal-dot today"></i> Hoje</span>
-                <span><i class="cal-dot future"></i> Futuro (bloqueado)</span>
-              </div>
-
-              <div class="calendar-grid-header">
-                <div>Dom</div>
-                <div>Seg</div>
-                <div>Ter</div>
-                <div>Qua</div>
-                <div>Qui</div>
-                <div>Sex</div>
-                <div>Sáb</div>
-              </div>
-              <div id="freq-calendar-grid" class="calendar-grid"></div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Consultar Frequência</h3>
-                <input
-                  type="month"
-                  id="freq-consulta-mes"
-                  class="month-filter-input"
-                />
-              </div>
-
-              <div class="toolbar">
-                <div class="search-box">
-                  <i data-lucide="search"></i>
-                  <input
-                    type="text"
-                    id="freq-search-input"
-                    placeholder="Filtrar por nome ou matrícula..."
-                  />
-                </div>
-              </div>
-
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Matrícula</th>
-                      <th>Aluno</th>
-                      <th>Status</th>
-                      <th>Presenças no Mês</th>
-                      <th>Última Presença</th>
-                      <th class="text-right">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody id="freq-consulta-body"></tbody>
-                </table>
-              </div>
-              <div id="freq-consulta-empty" class="empty-state hidden">
-                <i data-lucide="calendar-x"></i>
-                <p>Nenhum aluno encontrado para a consulta de frequência.</p>
               </div>
             </div>
-          </section>
 
-          <!-- VIEW 5: REGISTRAR PAGAMENTO -->
-          <section id="view-pagamentos" class="view">
-            <div class="panel form-panel">
-              <div class="panel-header">
-                <h3>Registrar Mensalidade</h3>
-                <span class="muted"
-                  >A atualização para ADIMPLENTE é automática</span
-                >
+            <div class="calendar-legend">
+              <span><i class="cal-dot present"></i> Presente</span>
+              <span><i class="cal-dot today"></i> Hoje</span>
+              <span><i class="cal-dot future"></i> Futuro (bloqueado)</span>
+            </div>
+
+            <div class="calendar-grid-header">
+              <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+            </div>
+            <div id="freq-calendar-grid" class="calendar-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Consultar Frequência</h3>
+              <input type="month" id="freq-consulta-mes" class="month-filter-input" />
+            </div>
+
+            <div class="toolbar">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="freq-search-input" placeholder="Filtrar por nome ou matrícula..." />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Matrícula</th>
+                    <th>Aluno</th>
+                    <th>Status</th>
+                    <th>Presenças no Mês</th>
+                    <th>Última Presença</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="freq-consulta-body"></tbody>
+              </table>
+            </div>
+            <div id="freq-consulta-empty" class="empty-state hidden">
+              <i data-lucide="calendar-x"></i>
+              <p>Nenhum aluno encontrado para a consulta de frequência.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: REGISTRAR PAGAMENTO -->
+        <section id="view-pagamentos" class="view">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h3>Registrar Mensalidade</h3>
+              <span class="muted">A atualização para ADIMPLENTE é automática</span>
+            </div>
+
+            <form id="pagamento-form" class="form-grid">
+              <div class="input-group full-span">
+                <label for="pag-aluno">Aluno (Matrícula) *</label>
+                <select id="pag-aluno" required></select>
               </div>
 
-              <form id="pagamento-form" class="form-grid">
-                <div class="input-group full-span">
-                  <label for="pag-aluno">Aluno (Matrícula) *</label>
-                  <select id="pag-aluno" required></select>
-                </div>
+              <div class="input-group">
+                <label for="pag-mes">Mês de Referência *</label>
+                <input type="month" id="pag-mes" required />
+              </div>
 
-                <div class="input-group">
-                  <label for="pag-mes">Mês de Referência *</label>
-                  <input type="month" id="pag-mes" required />
-                </div>
+              <div class="input-group">
+                <label for="pag-vencimento">Data de Vencimento (ajustada p/ dia útil) *</label>
+                <input type="date" id="pag-vencimento" required />
+              </div>
 
-                <div class="input-group">
-                  <label for="pag-vencimento"
-                    >Data de Vencimento (ajustada p/ dia útil) *</label
-                  >
-                  <input type="date" id="pag-vencimento" required />
-                </div>
+              <div class="input-group">
+                <label for="pag-data">Data do Pagamento *</label>
+                <input type="date" id="pag-data" required />
+              </div>
 
-                <div class="input-group">
-                  <label for="pag-data">Data do Pagamento *</label>
-                  <input type="date" id="pag-data" required />
-                </div>
+              <div class="input-group">
+                <label for="pag-valor">Valor Pago (R$) *</label>
+                <input type="number" id="pag-valor" step="0.01" min="0" placeholder="99.90" required />
+              </div>
 
-                <div class="input-group">
-                  <label for="pag-valor">Valor Pago (R\$) *</label>
-                  <input
-                    type="number"
-                    id="pag-valor"
-                    step="0.01"
-                    min="0"
-                    placeholder="99.90"
-                    required
-                  />
-                </div>
+              <div class="input-group">
+                <label for="pag-forma">Forma de Pagamento *</label>
+                <select id="pag-forma" required>
+                  <option value="Pix">Pix</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="Cartão">Cartão</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </div>
 
-                <div class="input-group">
-                  <label for="pag-forma">Forma de Pagamento *</label>
-                  <select id="pag-forma" required>
-                    <option value="Pix">Pix</option>
-                    <option value="Dinheiro">Dinheiro</option>
-                    <option value="Cartão">Cartão</option>
-                    <option value="Outro">Outro</option>
-                  </select>
-                </div>
+              <div class="input-group full-span">
+                <label for="pag-obs">Observações (opcional)</label>
+                <input type="text" id="pag-obs" placeholder="Ex: Pago na recepção com comprovante" />
+              </div>
 
-                <div class="input-group full-span">
-                  <label for="pag-obs">Observações (opcional)</label>
-                  <input
-                    type="text"
-                    id="pag-obs"
-                    placeholder="Ex: Pago na recepção com comprovante"
-                  />
-                </div>
-
-                <div class="form-actions full-span">
-                  <button
-                    type="submit"
-                    class="btn btn-primary"
-                    id="btn-save-pag"
-                  >
-                    <i data-lucide="check-circle"></i>
-                    <span>Confirmar Pagamento</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-          </section>
-
-          <!-- VIEW 6: PERFIL COMPLETO DO ALUNO -->
-          <section id="view-perfil" class="view">
-            <div class="profile-header">
-              <button
-                class="btn btn-ghost btn-sm"
-                onclick="window.navigateTo('alunos')"
-              >
-                <i data-lucide="arrow-left"></i> Voltar para Alunos
-              </button>
-            </div>
-            <div id="perfil-content"></div>
-          </section>
-
-          <!-- VIEW 7: FUNCIONÁRIOS E PERMISSÕES (APENAS ADMIN) -->
-          <section id="view-funcionarios" class="view">
-            <div class="panel form-panel">
-              <div class="panel-header">
-                <div>
-                  <h3 id="func-form-title">Cadastrar Funcionário</h3>
-                  <span class="muted"
-                    >Crie o login e escolha exatamente o que ele pode acessar no
-                    sistema.</span
-                  >
-                </div>
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-sm hidden"
-                  id="btn-cancel-func-edit"
-                >
-                  Cancelar Edição
+              <div class="form-actions full-span">
+                <button type="submit" class="btn btn-primary" id="btn-save-pag">
+                  <i data-lucide="check-circle"></i>
+                  <span>Confirmar Pagamento</span>
                 </button>
               </div>
+            </form>
+          </div>
+        </section>
 
-              <form id="func-form" class="form-grid">
-                <input type="hidden" id="func-id" />
+        <!-- VIEW 6: PERFIL COMPLETO DO ALUNO -->
+        <section id="view-perfil" class="view">
+          <div class="profile-header">
+            <button class="btn btn-ghost btn-sm" onclick="window.navigateTo('alunos')">
+              <i data-lucide="arrow-left"></i> Voltar para Alunos
+            </button>
+          </div>
+          <div id="perfil-content"></div>
+        </section>
 
-                <div class="input-group">
-                  <label for="func-nome">Nome do Funcionário *</label>
-                  <input
-                    type="text"
-                    id="func-nome"
-                    placeholder="Ex: Carlos Eduardo"
-                    required
-                  />
-                </div>
-
-                <div class="input-group">
-                  <label for="func-email">E-mail de Acesso *</label>
-                  <input
-                    type="email"
-                    id="func-email"
-                    placeholder="carlos@ginasticlube.com"
-                    required
-                  />
-                </div>
-
-                <div class="input-group full-span" id="func-senha-group">
-                  <label for="func-senha"
-                    >Senha Inicial (mínimo 6 caracteres) *</label
-                  >
-                  <input
-                    type="password"
-                    id="func-senha"
-                    minlength="6"
-                    placeholder="••••••"
-                    required
-                  />
-                </div>
-
-                <div class="input-group full-span">
-                  <label>Funcionalidades Liberadas</label>
-                  <div class="perm-grid">
-                    <label class="perm-item"
-                      ><input type="checkbox" id="perm-dashboard" />
-                      <span>Dashboard</span></label
-                    >
-                    <label class="perm-item"
-                      ><input type="checkbox" id="perm-alunos" checked />
-                      <span>Alunos & Pesquisa</span></label
-                    >
-                    <label class="perm-item"
-                      ><input type="checkbox" id="perm-cadastro" />
-                      <span>Cadastrar / Editar Aluno</span></label
-                    >
-                    <label class="perm-item"
-                      ><input type="checkbox" id="perm-frequencia" checked />
-                      <span>Frequência</span></label
-                    >
-                    <label class="perm-item"
-                      ><input type="checkbox" id="perm-pagamentos" />
-                      <span>Registrar Pagamento</span></label
-                    >
-                  </div>
-                </div>
-
-                <div class="form-actions full-span">
-                  <button
-                    type="submit"
-                    class="btn btn-primary"
-                    id="btn-save-func"
-                  >
-                    <i data-lucide="user-plus"></i>
-                    <span id="btn-save-func-text"
-                      >Criar Usuário e Salvar Permissões</span
-                    >
-                  </button>
-                </div>
-              </form>
+        <!-- VIEW 7: FUNCIONÁRIOS E PERMISSÕES (APENAS ADMIN) -->
+        <section id="view-funcionarios" class="view">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <div>
+                <h3 id="func-form-title">Cadastrar Funcionário</h3>
+                <span class="muted">Crie o login e escolha exatamente o que ele pode acessar no sistema.</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-cancel-func-edit">Cancelar Edição</button>
             </div>
 
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Usuários Cadastrados</h3>
+            <form id="func-form" class="form-grid">
+              <input type="hidden" id="func-id" />
+
+              <div class="input-group">
+                <label for="func-nome">Nome do Funcionário *</label>
+                <input type="text" id="func-nome" placeholder="Ex: Carlos Eduardo" required />
               </div>
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Nome</th>
-                      <th>E-mail</th>
-                      <th>Cargo</th>
-                      <th>Acessos Liberados</th>
-                      <th class="text-right">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody id="func-table-body"></tbody>
-                </table>
+
+              <div class="input-group">
+                <label for="func-email">E-mail de Acesso *</label>
+                <input type="email" id="func-email" placeholder="carlos@ginasticlube.com" required />
               </div>
+
+              <div class="input-group full-span" id="func-senha-group">
+                <label for="func-senha">Senha Inicial (mínimo 6 caracteres) *</label>
+                <input type="password" id="func-senha" minlength="6" placeholder="••••••" required />
+              </div>
+
+              <div class="input-group full-span">
+                <label>Funcionalidades Liberadas</label>
+                <div class="perm-grid">
+                  <label class="perm-item"><input type="checkbox" id="perm-dashboard" /> <span>Dashboard</span></label>
+                  <label class="perm-item"><input type="checkbox" id="perm-alunos" checked /> <span>Alunos & Pesquisa</span></label>
+                  <label class="perm-item"><input type="checkbox" id="perm-cadastro" /> <span>Cadastrar / Editar Aluno</span></label>
+                  <label class="perm-item"><input type="checkbox" id="perm-frequencia" checked /> <span>Frequência</span></label>
+                  <label class="perm-item"><input type="checkbox" id="perm-pagamentos" /> <span>Registrar Pagamento</span></label>
+                </div>
+              </div>
+
+              <div class="form-actions full-span">
+                <button type="submit" class="btn btn-primary" id="btn-save-func">
+                  <i data-lucide="user-plus"></i>
+                  <span id="btn-save-func-text">Criar Usuário e Salvar Permissões</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Usuários Cadastrados</h3>
             </div>
-          </section>
-        </main>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Cargo</th>
+                    <th>Acessos Liberados</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="func-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div id="confirm-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3 id="modal-title">Confirmar ação</h3>
+      <p id="modal-message" class="muted">Tem certeza?</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modal-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="modal-confirm">Confirmar</button>
       </div>
     </div>
+  </div>
 
-    <!-- MODAL DE CONFIRMAÇÃO -->
-    <div id="confirm-modal" class="modal hidden">
-      <div class="modal-card">
-        <h3 id="modal-title">Confirmar ação</h3>
-        <p id="modal-message" class="muted">Tem certeza?</p>
-        <div class="modal-actions">
-          <button class="btn btn-ghost" id="modal-cancel">Cancelar</button>
-          <button class="btn btn-primary" id="modal-confirm">Confirmar</button>
-        </div>
-      </div>
-    </div>
+  <!-- TOAST -->
+  <div id="toast-container" class="toast-container"></div>
 
-    <!-- TOAST -->
-    <div id="toast-container" class="toast-container"></div>
+  <script type="module" src="js/app.js"></script>
 
-    <script type="module" src="js/app.js"></script>
-  </body>
+  <!-- Registro do Service Worker (PWA) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+          console.warn('Falha ao registrar Service Worker:', err);
+        });
+      });
+    }
+  </script>
+</body>
 </html>
