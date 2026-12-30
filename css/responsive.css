@@ -190,3 +190,9 @@ html, body {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* Garante que elementos escondidos pelo JS (como #app-shell e #login-screen) fiquem realmente ocultos */
+.hidden {
+  display: none !important;
+}
+
