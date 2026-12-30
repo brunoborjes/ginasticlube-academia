@@ -70,14 +70,12 @@ async function carregarPermissoesUsuario(user) {
   const emailLimpo = String(user?.email || '').trim().toLowerCase();
   const isEmailAdmin = isEmailDeAdmin(emailLimpo);
 
-  // Busca dados salvos no banco (se existirem)
   const { data } = await supabase
     .from('usuarios_permissoes')
     .select('*')
     .eq('id', user.id)
     .maybeSingle();
 
-  // Se for um dos 2 e-mails de admin, FORÇA acesso total imediatamente
   if (isEmailAdmin) {
     usuarioAtual = {
       id: user.id,
@@ -187,6 +185,10 @@ async function carregarDados() {
   pagamentos = resPags.data || [];
   frequencias = resFreq.data || [];
 
+  renderTudoLocal();
+}
+
+function renderTudoLocal() {
   renderDashboard();
   renderTabelaAlunos();
   popularSelectPagamentos();
@@ -336,7 +338,7 @@ function renderTabelaAlunos() {
   lucide.createIcons();
 }
 
-// ===== MÓDULO DE FREQUÊNCIA =====
+// ===== MÓDULO DE FREQUÊNCIA (ATUALIZAÇÃO LOCAL INSTANTÂNEA) =====
 function popularSelectFrequencia() {
   const sel = document.getElementById('freq-aluno');
   if (!sel) return;
@@ -451,6 +453,9 @@ window.clicarDiaFrequencia = async function (dataISO, jaPresente) {
       .eq('data_presenca', dataISO);
 
     if (error) return showToast('Erro ao remover presença: ' + error.message, 'error');
+
+    // Atualização local instantânea (sem recarregar todo o banco)
+    frequencias = frequencias.filter(f => !(f.aluno_id === alunoId && f.data_presenca === dataISO));
     showToast('Presença removida.', 'info');
   } else {
     const confirmar = await showConfirm(
@@ -459,19 +464,26 @@ window.clicarDiaFrequencia = async function (dataISO, jaPresente) {
     );
     if (!confirmar) return;
 
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('frequencias')
       .insert([{
         aluno_id: alunoId,
         matricula: aluno.matricula,
         data_presenca: dataISO
-      }]);
+      }])
+      .select()
+      .single();
 
     if (error) return showToast('Erro ao confirmar presença: ' + error.message, 'error');
+
+    // Atualização local instantânea mantendo ordem por data mais recente
+    frequencias.push(data);
+    frequencias.sort((a, b) => b.data_presenca.localeCompare(a.data_presenca));
     showToast(`Presença confirmada em ${formatDateBR(dataISO)}!`, 'success');
   }
 
-  await carregarDados();
+  renderCalendarioFrequencia();
+  renderConsultaFrequencia();
 };
 
 function renderConsultaFrequencia() {
@@ -629,8 +641,10 @@ window.removerFuncionario = async function (id, nome) {
   if (!ok) return;
   const { error } = await supabase.from('usuarios_permissoes').delete().eq('id', id);
   if (error) return showToast('Erro ao remover: ' + error.message, 'error');
+
+  funcionarios = funcionarios.filter(f => f.id !== id);
+  renderTabelaFuncionarios();
   showToast('Acesso removido com sucesso.', 'success');
-  await carregarFuncionarios();
 };
 
 // ===== CADASTRO & EDIÇÃO DE ALUNOS =====
@@ -663,8 +677,13 @@ window.excluirAluno = async function (id, nome) {
   if (!ok) return;
   const { error } = await supabase.from('alunos').delete().eq('id', id);
   if (error) return showToast('Erro ao excluir: ' + error.message, 'error');
+
+  // Atualização local instantânea
+  alunos = alunos.filter(a => a.id !== id);
+  pagamentos = pagamentos.filter(p => p.aluno_id !== id);
+  frequencias = frequencias.filter(f => f.aluno_id !== id);
+  renderTudoLocal();
   showToast('Aluno excluído com sucesso.', 'success');
-  await carregarDados();
 };
 
 // ===== PERFIL COMPLETO DO ALUNO =====
@@ -873,18 +892,21 @@ function bindEvents() {
         pagamentos: document.getElementById('perm-pagamentos').checked
       };
 
-      // MODO EDIÇÃO
+      // MODO EDIÇÃO (atualização local instantânea)
       if (funcId) {
-        const { error: updErr } = await supabase
+        const { data: updated, error: updErr } = await supabase
           .from('usuarios_permissoes')
           .update({ nome, permissoes })
-          .eq('id', funcId);
+          .eq('id', funcId)
+          .select()
+          .single();
 
         if (updErr) return showToast('Erro ao atualizar permissões: ' + updErr.message, 'error');
 
+        funcionarios = funcionarios.map(f => f.id === funcId ? updated : f);
+        renderTabelaFuncionarios();
         showToast(`Permissões de "${nome}" atualizadas!`, 'success');
         prepararNovoFuncionario();
-        await carregarFuncionarios();
         return;
       }
 
@@ -893,19 +915,24 @@ function bindEvents() {
       if (authErr) return showToast('Erro ao criar login: ' + authErr.message, 'error');
       if (!authData.user?.id) return showToast('Não foi possível obter o ID do usuário criado.', 'error');
 
-      const { error: permErr } = await supabase.from('usuarios_permissoes').insert([{
-        id: authData.user.id,
-        email,
-        nome,
-        cargo: 'funcionario',
-        permissoes
-      }]);
+      const { data: inserted, error: permErr } = await supabase
+        .from('usuarios_permissoes')
+        .insert([{
+          id: authData.user.id,
+          email,
+          nome,
+          cargo: 'funcionario',
+          permissoes
+        }])
+        .select()
+        .single();
 
       if (permErr) return showToast('Login criado, mas erro ao salvar permissões: ' + permErr.message, 'error');
 
+      funcionarios.unshift(inserted);
+      renderTabelaFuncionarios();
       showToast(`Funcionário "${nome}" criado com sucesso!`, 'success');
       prepararNovoFuncionario();
-      await carregarFuncionarios();
     });
   }
 
@@ -930,13 +957,21 @@ function bindEvents() {
       dia_pagamento: Number(document.getElementById('aluno-dia').value)
     };
 
-    const { error } = id
-      ? await supabase.from('alunos').update(payload).eq('id', id)
-      : await supabase.from('alunos').insert([payload]);
+    const { data, error } = id
+      ? await supabase.from('alunos').update(payload).eq('id', id).select().single()
+      : await supabase.from('alunos').insert([payload]).select().single();
 
     if (error) return showToast('Erro ao salvar: ' + error.message, 'error');
+
+    // Atualização local instantânea
+    if (id) {
+      alunos = alunos.map(a => a.id === id ? data : a);
+    } else {
+      alunos.unshift(data);
+    }
+
+    renderTudoLocal();
     showToast(id ? 'Aluno atualizado!' : 'Aluno cadastrado com sucesso!', 'success');
-    await carregarDados();
     prepararNovoCadastro();
     window.navigateTo('alunos');
   });
@@ -961,13 +996,23 @@ function bindEvents() {
       observacoes: document.getElementById('pag-obs').value.trim() || null
     };
 
-    const { error } = await supabase.from('pagamentos').insert([payload]);
+    const { data, error } = await supabase
+      .from('pagamentos')
+      .insert([payload])
+      .select()
+      .single();
+
     if (error) return showToast('Erro ao registrar pagamento: ' + error.message, 'error');
+
+    // Atualização local instantânea
+    pagamentos.unshift(data);
+    pagamentos.sort((a, b) => b.data_pagamento.localeCompare(a.data_pagamento));
+    renderDashboard();
+    renderTabelaAlunos();
 
     showToast('Pagamento registrado! Status atualizado para ADIMPLENTE.', 'success');
     document.getElementById('pag-obs').value = '';
     document.getElementById('pag-valor').value = '';
-    await carregarDados();
     window.abrirPerfil(alunoId);
   });
 }
@@ -979,12 +1024,18 @@ async function iniciarApp() {
     document.getElementById('app-shell').classList.add('hidden');
     return;
   }
+
   document.getElementById('logged-user-email').textContent = session.user.email;
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('app-shell').classList.remove('hidden');
   document.getElementById('today-badge').textContent = `Brasília: ${formatDateBR(getHojeBrasilia())}`;
-  await carregarPermissoesUsuario(session.user);
-  await carregarDados();
+
+  // Executa permissões e carregamento de dados EM PARALELO (abre bem mais rápido)
+  await Promise.all([
+    carregarPermissoesUsuario(session.user),
+    carregarDados()
+  ]);
+
   lucide.createIcons();
 }
 

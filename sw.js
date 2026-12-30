@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ginasticlube-pwa-v1';
+const CACHE_NAME = 'ginasticlube-pwa-v2';
 
 const STATIC_ASSETS = [
   '/',
@@ -10,10 +10,10 @@ const STATIC_ASSETS = [
   '/js/auth.js',
   '/js/supabase.js',
   '/js/financeiro.js',
-  '/js/utils.js'
+  '/js/utils.js',
+  '/assets/logo.jpg'
 ];
 
-// Instala o Service Worker e guarda os arquivos básicos em cache
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
@@ -21,7 +21,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Remove caches antigos ao atualizar versão
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -35,24 +34,28 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Estratégia Network First (sempre busca o mais novo na internet; ignora chamadas do Supabase)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 
-  // Não faz cache de POST/PUT/DELETE nem da API do Supabase
+  // Ignora requisições que não sejam GET e chamadas ao Supabase
   if (req.method !== 'GET' || req.url.includes('supabase.co')) {
     return;
   }
 
+  // Stale-While-Revalidate: responde instantâneo do cache e atualiza em segundo plano
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(req);
+      const networkFetch = fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            cache.put(req, res.clone());
+          }
+          return res;
+        })
+        .catch(() => cached);
+
+      return cached || networkFetch;
+    })
   );
 });
