@@ -306,8 +306,15 @@
               </div>
 
               <div class="input-group">
-                <label for="aluno-dia">Dia de Pagamento (1 a 31) *</label>
-                <input type="number" id="aluno-dia" min="1" max="31" placeholder="Ex: 10" required />
+                <label for="aluno-dia">Dia de Pagamento *</label>
+                <select id="aluno-dia" required>
+                  <option value="" disabled selected>Selecione o dia</option>
+                  <option value="5">Dia 05</option>
+                  <option value="10">Dia 10</option>
+                  <option value="15">Dia 15</option>
+                  <option value="20">Dia 20</option>
+                  <option value="25">Dia 25</option>
+                </select>
               </div>
 
               <div class="form-actions full-span">
