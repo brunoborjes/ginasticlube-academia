@@ -109,9 +109,8 @@ function getProximoMes(mesRef) {
 /**
  * Calcula automaticamente o status financeiro do aluno:
  * - Alunos Inativos nunca entram como inadimplentes (retorna 'Inativo').
+ * - O mês de início (e qualquer mês anterior a ele) NUNCA é contado como inadimplente -> 'ADIMPLENTE'.
  * - Se existe pagamento para o mês de referência atual -> 'ADIMPLENTE'.
- * - Se entrou no mês atual APÓS o seu dia fixo de vencimento (ex: entrou dia 27, vencimento dia 10):
- *    - O primeiro mês é proporcional e a próxima cobrança cheia fica para o mês seguinte -> 'ADIMPLENTE'.
  * - Se não existe pagamento:
  *    - Até o encerramento do 1º dia útil APÓS o vencimento ajustado -> 'ADIMPLENTE'.
  *    - Após o 1º dia útil seguinte ao vencimento -> 'INADIMPLENTE'.
@@ -123,11 +122,26 @@ export function calcularStatusFinanceiro(aluno, pagamentosDoAluno) {
 
   const hoje = getHojeBrasilia();
   const mesAtual = hoje.slice(0, 7); // YYYY-MM
+  const mesInicio = String(aluno.data_inicio || '').slice(0, 7);
+  const pagouMesAtual = (pagamentosDoAluno || []).some(p => p.mes_referencia === mesAtual);
+
+  // Regra principal: o mês de início (ou mês futuro) nunca gera inadimplência
+  if (mesInicio && mesInicio >= mesAtual) {
+    const proximoMes = mesInicio > mesAtual ? mesInicio : getProximoMes(mesAtual);
+    const proximoVencimento = calcularVencimentoMes(aluno.dia_pagamento, proximoMes);
+    const proximoLimite = proximoDiaUtilApos(proximoVencimento);
+
+    return {
+      status: 'ADIMPLENTE',
+      vencimentoMes: proximoVencimento,
+      limitePagamento: proximoLimite,
+      diasParaVencer: null,
+      pago: pagouMesAtual
+    };
+  }
 
   const vencimentoMes = calcularVencimentoMes(aluno.dia_pagamento, mesAtual);
   const limitePagamento = proximoDiaUtilApos(vencimentoMes);
-
-  const pagouMesAtual = (pagamentosDoAluno || []).some(p => p.mes_referencia === mesAtual);
 
   // Calcula diferença em dias entre vencimento e hoje
   const msVenc = new Date(vencimentoMes + 'T00:00:00Z').getTime();
@@ -136,23 +150,6 @@ export function calcularStatusFinanceiro(aluno, pagamentosDoAluno) {
 
   if (pagouMesAtual) {
     return { status: 'ADIMPLENTE', vencimentoMes, limitePagamento, diasParaVencer: null, pago: true };
-  }
-
-  // Regra do proporcional: se iniciou no mês atual e o dia de pagamento fixo já havia passado na data de entrada
-  const mesInicio = String(aluno.data_inicio || '').slice(0, 7);
-  const diaInicio = Number(String(aluno.data_inicio || '').slice(8, 10));
-  if (mesInicio === mesAtual && Number(aluno.dia_pagamento) < diaInicio) {
-    const proximoMes = getProximoMes(mesAtual);
-    const proximoVencimento = calcularVencimentoMes(aluno.dia_pagamento, proximoMes);
-    const proximoLimite = proximoDiaUtilApos(proximoVencimento);
-    return {
-      status: 'ADIMPLENTE',
-      vencimentoMes: proximoVencimento,
-      limitePagamento: proximoLimite,
-      diasParaVencer: null,
-      pago: false,
-      proporcional: true
-    };
   }
 
   // Continua adimplente durante o dia do vencimento E até o final do próximo dia útil
