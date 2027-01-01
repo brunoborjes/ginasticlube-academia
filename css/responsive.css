@@ -1,9 +1,15 @@
 /* =====================================================================
-   1. PROTEÇÃO GLOBAL DE LARGURA & ÁREA SEGURA (iOS / ANDROID)
+   CORREÇÃO DE ÁREA SEGURA (iPhone / Android) & RESPONSIVIDADE GERAL
    ===================================================================== */
+
 html, body {
   max-width: 100vw;
   overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 .app-shell,
@@ -12,39 +18,41 @@ html, body {
 .dashboard-grid,
 .panel,
 .stats-grid,
-.stat-card,
-.form-grid,
-.input-group {
+.stat-card {
   max-width: 100%;
   min-width: 0;
 }
 
-/* Mantém topo e rodapé fora do notch / barra de gestos do iPhone */
+/* Garante que o cabeçalho nunca fique colado ou sobreposto à barra do iPhone */
 .topbar {
-  padding-top: max(12px, env(safe-area-inset-top));
-  padding-bottom: 12px;
-  padding-left: max(16px, env(safe-area-inset-left));
-  padding-right: max(16px, env(safe-area-inset-right));
+  height: auto !important;
+  min-height: 64px;
+  padding-top: max(14px, env(safe-area-inset-top)) !important;
+  padding-bottom: 14px !important;
+  padding-left: max(16px, env(safe-area-inset-left)) !important;
+  padding-right: max(16px, env(safe-area-inset-right)) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .content {
-  padding-left: max(16px, env(safe-area-inset-left));
-  padding-right: max(16px, env(safe-area-inset-right));
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
   padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
-/* Quebra segura de texto em listas e cabeçalhos */
+/* Evita que textos e cards estourem a largura da tela */
 .empty-state,
 .empty-state p,
 .mini-item,
-.panel-header h3,
-.stat-label {
+.panel-header h3 {
   word-wrap: break-word;
   overflow-wrap: break-word;
   white-space: normal;
 }
 
-/* Tabelas rolam apenas dentro do próprio card */
+/* Tabelas rolam apenas DENTRO do próprio card */
 .table-responsive {
   width: 100%;
   max-width: 100%;
@@ -52,7 +60,152 @@ html, body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Correção de inputs nativos (principalmente data/mês no Safari iOS) */
+@media (max-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  /* Força o layout principal a ocupar 100% da tela, sem espaço vazio à esquerda */
+  .app-shell {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .main-area {
+    width: 100% !important;
+    max-width: 100vw !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  /* Menu lateral flutuante por cima do conteúdo */
+  .sidebar {
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    max-width: 82vw;
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 999;
+  }
+
+  .mobile-only {
+    display: inline-flex !important;
+  }
+
+  .dashboard-grid,
+  .stats-grid,
+  .form-grid,
+  .profile-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mini-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topbar-right .date-badge {
+    display: none;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-pills {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+/* =====================================================================
+   CORREÇÃO DOS CARDS DE KPI (MONITOR VERTICAL / TELAS INTERMEDIÁRIAS)
+   ===================================================================== */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+  gap: 16px;
+  width: 100%;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stat-icon {
+  flex-shrink: 0;
+}
+
+.stat-data {
+  min-width: 0;
+  flex: 1;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Ajuste extra para telas de celular */
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Garante que elementos escondidos pelo JS (como #app-shell e #login-screen) fiquem realmente ocultos */
+.hidden {
+  display: none !important;
+}
+
+/* =====================================================================
+   CORREÇÃO DE CAMPOS DE DATA/MÊS NO iOS (SAFARI / PWA)
+   ===================================================================== */
+
+.form-grid,
+.input-group {
+  min-width: 0;
+  max-width: 100%;
+}
+
 input[type="date"],
 input[type="month"],
 input[type="text"],
@@ -71,108 +224,6 @@ input[type="month"] {
   display: block;
   -webkit-appearance: none;
   appearance: none;
-  min-height: 40px;
+  min-height: 44px;
   text-align: left;
-}
-
-/* =====================================================================
-   2. TABLETS & MONITORES VERTICAIS (até 1024px)
-   ===================================================================== */
-@media (max-width: 1024px) {
-  .stats-grid {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  }
-
-  .profile-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* =====================================================================
-   3. MOBILE (até 768px)
-   ===================================================================== */
-@media (max-width: 768px) {
-  .app-shell {
-    display: block;
-    width: 100%;
-  }
-
-  .main-area {
-    width: 100%;
-    max-width: 100vw;
-    margin-left: 0;
-  }
-
-  /* Menu lateral flutuante sobre o conteúdo */
-  .sidebar {
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 260px;
-    max-width: 82vw;
-    z-index: 1000;
-    transform: translateX(-100%);
-    transition: transform 0.2s ease;
-  }
-
-  .sidebar.open {
-    transform: translateX(0);
-    box-shadow: var(--shadow-overlay);
-  }
-
-  .sidebar-overlay.open {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.55);
-    z-index: 999;
-  }
-
-  .mobile-only {
-    display: inline-flex;
-  }
-
-  .topbar-right .date-badge {
-    display: none;
-  }
-
-  .stats-grid,
-  .dashboard-grid,
-  .form-grid,
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .panel {
-    padding: 16px;
-  }
-
-  .panel-header,
-  .mini-item {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .search-box {
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .filter-pills {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
-/* Garante que elementos ocultos pelo JS sempre fiquem escondidos */
-.hidden {
-  display: none !important;
 }
