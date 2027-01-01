@@ -196,3 +196,34 @@ html, body {
   display: none !important;
 }
 
+/* =====================================================================
+   CORREÇÃO DE CAMPOS DE DATA/MÊS NO iOS (SAFARI / PWA)
+   ===================================================================== */
+
+.form-grid,
+.input-group {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input[type="date"],
+input[type="month"],
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+input[type="date"],
+input[type="month"] {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+  text-align: left;
+}
