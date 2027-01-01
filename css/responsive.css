@@ -140,14 +140,32 @@ html, body {
   .toolbar {
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
+    min-width: 0;
   }
 
   .filter-pills {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
-    padding-bottom: 4px;
     -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pills .pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 }
+
 /* =====================================================================
    CORREÇÃO DOS CARDS DE KPI (MONITOR VERTICAL / TELAS INTERMEDIÁRIAS)
    ===================================================================== */
